@@ -3,8 +3,11 @@ package com.example.service;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -52,7 +55,14 @@ public class EmployeeService {
     return users;
   }
 
+  private static final Set<String> ALLOWED_DOMAINS =
+      Set.of("api.example.com", "data.example.com", "public.example.com");
+
   public String fetchDataFromUrl(String url) {
+    if (!isAllowedUrl(url)) {
+      return "Error fetching URL: URL not allowed";
+    }
+
     try {
       URL targetUrl = new URL(url);
       HttpURLConnection connection = (HttpURLConnection) targetUrl.openConnection();
@@ -71,6 +81,31 @@ public class EmployeeService {
       return response.toString();
     } catch (Exception e) {
       return "Error fetching URL: " + e.getMessage();
+    }
+  }
+
+  private boolean isAllowedUrl(String url) {
+    if (url == null || url.isBlank()) {
+      return false;
+    }
+
+    try {
+      URI uri = new URI(url);
+      String host = uri.getHost();
+
+      if (host == null) {
+        return false;
+      }
+
+      String scheme = uri.getScheme();
+      if (scheme == null
+          || (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https"))) {
+        return false;
+      }
+
+      return ALLOWED_DOMAINS.contains(host.toLowerCase());
+    } catch (URISyntaxException e) {
+      return false;
     }
   }
 
