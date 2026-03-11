@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.HtmlUtils;
 
 import com.example.model.User;
 import com.example.service.EmployeeService;
@@ -24,7 +25,15 @@ public class EmployeeController {
 
   @GetMapping("/render-content")
   public String renderContentExample(@RequestParam String userInput) {
-    return "<html><body><h1>User Input:</h1><p>" + userInput + "</p></body></html>";
+    String sanitizedInput = sanitizeHtml(userInput);
+    return "<html><body><h1>User Input:</h1><p>" + sanitizedInput + "</p></body></html>";
+  }
+
+  private String sanitizeHtml(String input) {
+    if (input == null) {
+      return "";
+    }
+    return HtmlUtils.htmlEscape(input);
   }
 
   @GetMapping("/fetch-url")
